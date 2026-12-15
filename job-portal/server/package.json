@@ -24,9 +24,12 @@
     "express-validator": "^7.3.2",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
+    "mammoth": "^1.13.1",
     "mongoose": "^8.24.7",
     "multer": "^2.5.0",
-    "nodemailer": "^10.2.1"
+    "nodemailer": "^10.2.1",
+    "openai": "^7.74.1",
+    "pdf-parse": "^2.4.5"
   },
   "devDependencies": {
     "supertest": "^7.3.1"

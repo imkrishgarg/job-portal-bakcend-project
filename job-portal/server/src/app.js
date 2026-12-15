@@ -25,6 +25,7 @@ const createApp = () => {
   app.use('/api/applications', require('./routes/applications'));
   app.use('/api', require('./routes/uploads')); // /api/uploads/resume, /api/files/:id
   app.use('/api', require('./routes/saved')); // /api/saved-jobs, /api/alerts
+  app.use('/api/ai', require('./routes/ai'));
   app.use('/api/recruiter', require('./routes/recruiter'));
   app.use('/api/admin', require('./routes/admin'));
 

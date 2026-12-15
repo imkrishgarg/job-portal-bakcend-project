@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api, openResume } from '../../api';
 import { useToast } from '../../store';
 import { Badge, Button, Card, Empty, ErrorBox, Pager, Spinner, inputCls, useLoad } from '../../components/ui';
+import { AiResult } from '../../components/AiMatch';
 
 // Mirrors the server's permitted transitions (the server is the source of truth and re-validates).
 const NEXT = { applied: ['shortlisted', 'rejected'], shortlisted: ['interview', 'rejected'], interview: ['offered', 'rejected'], offered: ['rejected'], rejected: [] };
@@ -41,7 +42,12 @@ export default function Applicants() {
 function ApplicantCard({ a, jobSkills, onMove, onChanged }) {
   const show = useToast((s) => s.show);
   const [note, setNote] = useState('');
+  const [ai, setAi] = useState({ busy: false, error: '', analysis: null });
   const c = a.candidate;
+  const runAi = async () => {
+    setAi({ busy: true, error: '', analysis: null });
+    try { setAi({ busy: false, error: '', analysis: (await api(`/api/ai/applications/${a.id}/match`, { method: 'POST' })).analysis }); } catch (e) { setAi({ busy: false, error: e.message, analysis: null }); }
+  };
   const addNote = async () => {
     if (!note.trim()) return;
     try { await api(`/api/applications/${a.id}/notes`, { method: 'POST', body: { text: note } }); setNote(''); onChanged(); } catch (e) { show(e.message, 'error'); }
@@ -57,11 +63,13 @@ function ApplicantCard({ a, jobSkills, onMove, onChanged }) {
         </div>
         <div className="flex flex-col items-end gap-2">
           <Button variant="ghost" onClick={() => openResume(a.resumeUrl).catch((e) => show(e.message, 'error'))}>Download resume</Button>
+          <Button variant="ghost" disabled={ai.busy} onClick={runAi}>{ai.busy ? 'Analysing…' : '✨ AI fit analysis'}</Button>
           <div className="flex flex-wrap justify-end gap-2">
             {NEXT[a.stage].map((n) => <Button key={n} variant={n === 'rejected' ? 'danger' : 'success'} onClick={() => onMove(a.id, n)}>{n === 'rejected' ? 'Reject' : `Move to ${n}`}</Button>)}
           </div>
         </div>
       </div>
+      {(ai.error || ai.analysis) && <div className="mt-3 rounded border border-indigo-100 bg-indigo-50 p-3"><ErrorBox error={ai.error} />{ai.analysis && <AiResult analysis={ai.analysis} />}</div>}
       {a.coverNote && <p className="mt-3 rounded bg-slate-50 p-2 text-sm"><b>Cover note:</b> {a.coverNote}</p>}
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-slate-600">Internal notes ({a.recruiterNotes.length}) &amp; history</summary>

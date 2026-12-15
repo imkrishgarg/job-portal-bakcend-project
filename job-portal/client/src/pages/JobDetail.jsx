@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { api } from '../api';
 import { useAuth, useToast } from '../store';
 import { Badge, Button, Card, ErrorBox, Field, Modal, Spinner, inputCls, useLoad } from '../components/ui';
+import { CandidateAiMatch } from '../components/AiMatch';
 
 export default function JobDetail() {
   const { id } = useParams();
@@ -44,6 +45,7 @@ export default function JobDetail() {
         )}
         {role === 'recruiter' && <div className="mt-5"><Link className="text-indigo-700 underline" to={`/recruiter/jobs/${job._id}/applicants`}>View applicants</Link></div>}
       </Card>
+      {role === 'candidate' && job.status === 'approved' && <CandidateAiMatch jobId={id} />}
       {applying && <ApplyModal jobId={id} onClose={() => setApplying(false)} onDone={() => { setApplying(false); reload(); }} />}
     </div>
   );

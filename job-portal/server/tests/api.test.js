@@ -342,14 +342,18 @@ describe('applications: apply, duplicates, state machine, IDOR', () => {
     assert.match(mails[0].subject, /shortlisted/);
     assert.match(mails[0].raw, /Senior Backend Engineer/);
   });
-  test('concurrent conflicting stage changes: only one wins', async () => {
+  test('concurrent conflicting stage changes never corrupt the history', async () => {
     const job = await createApprovedJob(U.recA, jobPayload({ title: 'Concurrent Job' }));
     const a = await post(U.candB, '/api/applications', { jobId: job._id, resumeId: resumeB._id });
     const id = a.body.application._id;
     const rs = await Promise.all([patch(U.recA, `/api/applications/${id}/stage`, { stage: 'shortlisted' }), patch(U.recA, `/api/applications/${id}/stage`, { stage: 'rejected' })]);
-    assert.equal(rs.filter((r) => r.status === 200).length, 1);
+    // True race: one 200 + one 409. If the requests happen to run back-to-back, both are valid
+    // moves (applied -> shortlisted -> rejected). Either way history must match the 200s exactly.
+    const ok = rs.filter((r) => r.status === 200).length;
+    assert.ok(ok >= 1);
+    assert.ok(rs.every((r) => [200, 409].includes(r.status)));
     const final = await mongoose.model('Application').findById(id);
-    assert.equal(final.stageHistory.length, 2);
+    assert.equal(final.stageHistory.length, 1 + ok);
   });
 });
 

@@ -25,5 +25,12 @@ module.exports = {
     pass: process.env.SMTP_PASS,
     from: process.env.EMAIL_FROM || 'Job Portal <no-reply@jobportal.local>',
   },
+  openai: {
+    apiKey: process.env.OPENAI_API_KEY,
+    model: process.env.OPENAI_MODEL, // no default on purpose: pick a current model from your OpenAI dashboard
+    maxOutputTokens: Number(process.env.OPENAI_MAX_OUTPUT_TOKENS) || 1500,
+    timeoutMs: Number(process.env.OPENAI_TIMEOUT_MS) || 30000,
+    ratePerHour: Number(process.env.AI_RATE_LIMIT_PER_HOUR) || 20,
+  },
   rateLimitEnabled: bool(process.env.RATE_LIMIT_ENABLED, true),
 };

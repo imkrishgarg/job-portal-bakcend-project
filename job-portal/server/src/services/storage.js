@@ -13,6 +13,9 @@ const localDriver = {
   stream(key) {
     return fs.createReadStream(path.join(env.uploadDir, path.basename(key)));
   },
+  read(key) {
+    return fsp.readFile(path.join(env.uploadDir, path.basename(key)));
+  },
   async presign() {
     return null; // local files are served by the access-controlled API route
   },
@@ -28,6 +31,10 @@ const s3Driver = () => {
     },
     stream() {
       throw new Error('S3 files are served via presigned URLs');
+    },
+    async read(key) {
+      const out = await client.send(new GetObjectCommand({ Bucket: env.s3.bucket, Key: key }));
+      return Buffer.from(await out.Body.transformToByteArray());
     },
     async presign(key, { name, expiresIn }) {
       const cmd = new GetObjectCommand({
@@ -45,4 +52,4 @@ const get = () => {
   if (!driver) driver = env.storageDriver === 's3' ? s3Driver() : localDriver;
   return driver;
 };
-module.exports = { put: (...a) => get().put(...a), stream: (...a) => get().stream(...a), presign: (...a) => get().presign(...a) };
+module.exports = { put: (...a) => get().put(...a), stream: (...a) => get().stream(...a), read: (...a) => get().read(...a), presign: (...a) => get().presign(...a) };

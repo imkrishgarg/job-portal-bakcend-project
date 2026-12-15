@@ -1,3 +1,6 @@
+const dns = require('node:dns');
+dns.setServers(['8.8.8.8', '1.1.1.1']); // same DNS workaround as server.js (Atlas mongodb+srv lookups)
+
 // Seeds demo data for staging / local review. Refuses to run against production unless forced.
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');

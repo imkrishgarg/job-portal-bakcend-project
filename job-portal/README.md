@@ -83,6 +83,16 @@ After deploying, run the post-deploy check from the spec: log in as `candidate@d
 9. **Additional endpoints** (the spec lists only a subset): auth, `/api/profile/me`, `/api/applications/:id/notes`, `/api/saved-jobs`, `/api/alerts`, `/api/recruiter/analytics`, `/api/admin/*`, `/api/files/:id/link`.
 10. **Manage users** = list, search, enable/disable (a disabled user's tokens and signed links stop working immediately). Deleting users is not implemented.
 
+## AI resume match (OpenAI)
+
+Candidates can check how well a resume fits a job (button on the job page). Recruiters can analyse an applicant's resume against their own job (on the applicants page).
+The server extracts text from the stored PDF/DOCX, sends it with the job details to OpenAI, and returns a validated JSON result: score (0-100), summary, matched skills, missing skills, suggestions.
+
+- **Setup:** set `OPENAI_API_KEY` and `OPENAI_MODEL` in `server/.env`. Without them the endpoints answer `503` and the rest of the app is unaffected.
+- **Endpoints:** `POST /api/ai/resume-match` (candidate: `{jobId, resumeId}`) and `POST /api/ai/applications/:id/match` (recruiter who owns the job).
+- **Safety:** key only on the server; a candidate can analyse only their own resumes and only approved jobs; a recruiter only applicants of their own jobs; resume text is treated as untrusted data in the prompt; the model's JSON is validated and the score clamped; at most 12,000 characters are sent; requests use `store: false`; nothing is saved; limited to 20 calls per user per hour (`AI_RATE_LIMIT_PER_HOUR`).
+- **Tests:** run with a mocked OpenAI client. The real API has not been called from the test environment, so do one manual check with your key.
+
 ## Not built (spec marks them optional or stretch)
 
-Google Places autocomplete, Arbeitnow/Remotive seeding, SendGrid (Nodemailer SMTP is used), and all four stretch goals.
+Google Places autocomplete, Arbeitnow/Remotive seeding, SendGrid (Nodemailer SMTP is used), and the other stretch goals (Socket.io, interview scheduling, Redis caching). The resume match stretch goal is implemented with OpenAI.
