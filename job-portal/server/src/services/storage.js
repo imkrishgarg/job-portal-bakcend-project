@@ -25,12 +25,18 @@ const localDriver = {
 
 // The upload route caps files at 2 MB, so each private file fits in one MongoDB document.
 const mongoDriver = {
+  async available(keys) {
+    // Pre-deployment uploads can have metadata but no file in MongoDB.
+    const rows = await mongoose.connection.db.collection('resumeContents')
+      .find({ _id: { $in: keys } }, { projection: { _id: 1 } }).toArray();
+    return new Set(rows.map(row => row._id));
+  },
   async put(key, buffer) {
     await mongoose.connection.db.collection('resumeContents').insertOne({ _id: key, data: buffer });
   },
   async read(key) {
     const file = await mongoose.connection.db.collection('resumeContents').findOne({ _id: key }, { promoteBuffers: true });
-    if (!file) throw new Error('Resume content missing');
+    if (!file) throw Object.assign(new Error('Resume content missing'), { code: 'ENOENT' });
     return file.data;
   },
   stream(key) {
@@ -77,4 +83,21 @@ const get = () => {
   }
   return driver;
 };
-module.exports = { put: (...a) => get().put(...a), stream: (...a) => get().stream(...a), read: (...a) => get().read(...a), presign: (...a) => get().presign(...a) };
+// Only check metadata and storage keys. Never read whole files to populate a menu.
+async function availableResumeIds(ownerId, resumes) {
+  if (!resumes.length) return new Set();
+  const driver = get();
+  if (!driver.available) return new Set(resumes.map(r => String(r._id)));
+  const FileAsset = require('../models/FileAsset');
+  const files = await FileAsset.find({ ownerId, _id: { $in: resumes.map(r => r.fileId) } }).select('key').lean();
+  const keys = await driver.available(files.map(f => f.key));
+  const ids = new Set(files.filter(f => keys.has(f.key)).map(f => String(f._id)));
+  return new Set(resumes.filter(r => ids.has(String(r.fileId))).map(r => String(r._id)));
+}
+module.exports = {
+  availableResumeIds,
+  put: (...a) => get().put(...a),
+  stream: (...a) => get().stream(...a),
+  read: (...a) => get().read(...a),
+  presign: (...a) => get().presign(...a),
+};

@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { body, param } = require('express-validator');
 const Job = require('../models/Job');
 const Application = require('../models/Application');
+const { availableResumeIds } = require('../services/storage');
 const User = require('../models/User');
 const Company = require('../models/Company');
 const CandidateProfile = require('../models/CandidateProfile');
@@ -36,6 +37,9 @@ router.post(
     const profile = await CandidateProfile.findOne({ userId: req.user._id });
     const resume = profile?.resumes.id(req.body.resumeId); // must belong to THIS candidate's profile
     if (!resume) throw new ApiError(400, 'Select one of your uploaded resumes');
+    if (!(await availableResumeIds(req.user._id, [resume])).size) {
+      throw new ApiError(410, 'This resume file is missing. Upload it again before applying.');
+    }
 
     try {
       const app = await Application.create({

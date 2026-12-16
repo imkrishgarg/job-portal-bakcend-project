@@ -25,13 +25,22 @@ const aiLimiter = env.rateLimitEnabled
 const requireAi = (_req, _res, next) => (ai.isConfigured() ? next() : next(new ApiError(503, 'AI features are not enabled on this server')));
 
 const textOf = async (file) => {
+  let buffer;
+  try {
+    buffer = await storage.read(file.key);
+  } catch (err) {
+    if (err.code === 'ENOENT' || err.name === 'NoSuchKey') {
+      throw new ApiError(410, 'This resume file is missing from storage. The candidate needs to upload it again.');
+    }
+    throw new ApiError(503, 'Resume storage is temporarily unavailable. Please try again later.');
+  }
   let text = '';
   try {
-    text = await extractText(await storage.read(file.key), file.mime);
-  } catch (err) {
-    console.error('Resume text extraction failed:', err.message); // eslint-disable-line no-console
+    text = await extractText(buffer, file.mime);
+  } catch {
+    throw new ApiError(422, 'Could not open this resume. Try an unlocked PDF or DOCX file.');
   }
-  if (text.length < 50) throw new ApiError(422, 'Could not read text from this resume. Scanned or image-only files are not supported.');
+  if (text.length < 50) throw new ApiError(422, 'This resume has too little readable text. Upload a PDF or DOCX with at least 50 characters of selectable text.');
   return text;
 };
 

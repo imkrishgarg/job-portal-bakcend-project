@@ -88,6 +88,32 @@ describe('AI: candidate resume match', () => {
     assert.match(calls.at(-1).input, /Skills: Node\.js, Express/);
   });
 
+  test('missing MongoDB file is flagged and a new same-name upload works', { skip: process.env.STORAGE_DRIVER !== 'mongodb' }, async () => {
+    await register('returning', 'candidate');
+    const user = U.returning;
+    const old = await upload(user, fx('resume.pdf'), 'same.pdf', 'application/pdf');
+    const asset = await require('../src/models/FileAsset').findById(old.fileId);
+    await mongoose.connection.db.collection('resumeContents').deleteOne({ _id: asset.key });
+    const profile = async () => (await agent.get('/api/profile/me').set(asUser(user))).body.profile;
+    const stale = await profile();
+    assert.equal(stale.resumes[0].available, false);
+    assert.ok(stale.completion.missing.includes('resume'));
+    const body = { jobId: job._id, resumeId: old._id };
+    const n = calls.length;
+    const missing = await post(user, '/api/ai/resume-match', body);
+    assert.equal(missing.status, 410);
+    assert.match(missing.body.error, /upload it again/i);
+    assert.equal((await post(user, '/api/applications', body)).status, 410);
+    assert.equal(calls.length, n);
+    const fresh = await upload(user, fx('resume.pdf'), 'same.pdf', 'application/pdf');
+    const updated = await profile();
+    assert.deepEqual(updated.resumes.map(r => r.available), [false, true]);
+    assert.ok(!JSON.stringify(updated).includes(asset.key));
+    const result = await post(user, '/api/ai/resume-match', { ...body, resumeId: fresh._id });
+    assert.equal(result.status, 200);
+    assert.equal(calls.length, n + 1);
+  });
+
   test('prompt injection: resume text cannot close our <resume> block, and instructions treat it as data', async () => {
     await post(U.candA, '/api/ai/resume-match', { jobId: job._id, resumeId: resumeInj._id });
     const c = calls.at(-1);

@@ -92,7 +92,9 @@ export default function Profile() {
             {resumes.map((r) => (
               <li key={r._id} className="flex items-center justify-between gap-2">
                 <span className="truncate">{r.name}<span className="block text-xs text-slate-500">{new Date(r.uploadedAt).toLocaleDateString()}</span></span>
-                <Button variant="ghost" onClick={() => openResume(r.url).catch((e) => show(e.message, 'error'))}>Download</Button>
+                {r.available === false
+                  ? <span className="text-xs text-slate-500">File missing. Upload again above.</span>
+                  : <Button variant="ghost" onClick={() => openResume(r.url).catch((e) => show(e.message, 'error'))}>Download</Button>}
               </li>
             ))}
           </ul>

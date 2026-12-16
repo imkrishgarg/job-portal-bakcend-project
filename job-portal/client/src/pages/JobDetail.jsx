@@ -62,7 +62,7 @@ function ApplyModal({ jobId, onClose, onDone }) {
   const { data, error, loading } = useLoad(() => api('/api/profile/me'));
   const { register, handleSubmit, formState: { isSubmitting } } = useForm();
   const [err, setErr] = useState('');
-  const resumes = data?.profile.resumes || [];
+  const resumes = (data?.profile.resumes || []).filter(r => r.available !== false);
   const submit = async (v) => {
     setErr('');
     try {

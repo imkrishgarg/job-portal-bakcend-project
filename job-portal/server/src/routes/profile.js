@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const { body } = require('express-validator');
 const CandidateProfile = require('../models/CandidateProfile');
+const { availableResumeIds } = require('../services/storage');
 const { authenticate, requireRole } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { asyncHandler } = require('../utils/helpers');
@@ -9,11 +10,17 @@ const { ROLES } = require('../utils/constants');
 
 router.use(authenticate, requireRole(ROLES.CANDIDATE));
 
-const view = (p) => ({ ...p.toObject(), completion: completionScore(p) });
+const view = async (p) => {
+  const profile = p.toObject();
+  const available = await availableResumeIds(p.userId, profile.resumes);
+  for (const r of profile.resumes) r.available = available.has(String(r._id));
+  const completion = completionScore({ ...profile, resumes: profile.resumes.filter(r => r.available) });
+  return { ...profile, completion };
+};
 
 router.get('/me', asyncHandler(async (req, res) => {
   const profile = await CandidateProfile.findOneAndUpdate({ userId: req.user._id }, { $setOnInsert: { userId: req.user._id } }, { upsert: true, new: true });
-  res.json({ profile: view(profile) });
+  res.json({ profile: await view(profile) });
 }));
 
 router.put(
@@ -38,7 +45,7 @@ router.put(
     const update = {};
     for (const k of allowed) if (req.body[k] !== undefined) update[k] = req.body[k];
     const profile = await CandidateProfile.findOneAndUpdate({ userId: req.user._id }, { $set: update }, { upsert: true, new: true, runValidators: true });
-    res.json({ profile: view(profile) });
+    res.json({ profile: await view(profile) });
   })
 );
 module.exports = router;

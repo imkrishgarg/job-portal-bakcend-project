@@ -130,7 +130,9 @@ describe('resume upload constraints', () => {
     assert.equal((await agent.post('/api/uploads/resume').attach('resume', pdf(), 'cv.pdf')).status, 401);
   });
   test('uploaded files are not reachable by any public static path', async () => {
-    const files = require('fs').readdirSync(process.env.UPLOAD_DIR);
+    const files = process.env.STORAGE_DRIVER === 'mongodb'
+      ? await mongoose.connection.db.collection('resumeContents').distinct('_id')
+      : require('fs').readdirSync(process.env.UPLOAD_DIR);
     assert.ok(files.length >= 2);
     for (const f of files) {
       for (const p of [`/${f}`, `/uploads/${f}`, `/private_uploads/${f}`, `/api/uploads/${f}`, `/static/${f}`]) {
