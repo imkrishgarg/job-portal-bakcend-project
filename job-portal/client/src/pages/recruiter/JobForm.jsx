@@ -1,3 +1,4 @@
+import { BriefcaseBusiness } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -47,16 +48,18 @@ export default function JobForm() {
   if (loading) return <Spinner />;
   return (
     <Card className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-xl font-semibold">{id ? 'Edit job' : 'Post a job'}</h1>
-      <form onSubmit={handleSubmit(submit)} className="grid gap-3 sm:grid-cols-2">
+      <h1 className="mb-4 text-xl font-semibold"><BriefcaseBusiness/>{id ? 'Edit job' : 'Post a job'}</h1>
+      <form onSubmit={handleSubmit(submit)} className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2"><ErrorBox error={error} /></div>
         <div className="sm:col-span-2"><Field label="Title" error={errors.title}><input className={inputCls} {...register('title')} /></Field></div>
         <div className="sm:col-span-2"><Field label="Description" error={errors.description}><textarea rows="6" className={inputCls} {...register('description')} /></Field></div>
         <div className="sm:col-span-2"><Field label="Required skills (comma separated)" error={errors.skills}><input className={inputCls} {...register('skills')} /></Field></div>
+        <h2 className="sm:col-span-2 divider">Workplace and requirements</h2>
         <Field label="Location" error={errors.location}><input className={inputCls} {...register('location')} /></Field>
         <Field label="Work mode" error={errors.workMode}><select className={inputCls} {...register('workMode')}><option value="onsite">Onsite</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></Field>
         <Field label="Minimum experience (years)" error={errors.minExp}><input type="number" step="0.5" className={inputCls} {...register('minExp')} /></Field>
         <Field label="Application deadline" error={errors.deadline}><input type="date" className={inputCls} {...register('deadline')} /></Field>
+        <h2 className="sm:col-span-2 divider">Compensation</h2>
         <Field label="CTC min (LPA)" error={errors.ctcMin}><input type="number" step="0.5" className={inputCls} {...register('ctcMin')} /></Field>
         <Field label="CTC max (LPA)" error={errors.ctcMax}><input type="number" step="0.5" className={inputCls} {...register('ctcMax')} /></Field>
         <div className="sm:col-span-2"><Button disabled={isSubmitting}>{id ? 'Save changes' : 'Submit for approval'}</Button></div>

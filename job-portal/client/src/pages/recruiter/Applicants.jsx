@@ -1,3 +1,4 @@
+import { Sparkles, Download } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, openResume } from '../../api';
@@ -56,14 +57,14 @@ function ApplicantCard({ a, jobSkills, onMove, onChanged }) {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2"><span className="font-semibold">{c.name}</span><Badge value={a.stage} /><span className="rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">{a.matchScore}% skill match</span></div>
+          <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{c.name}</span><Badge value={a.stage} /><span className="rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">{a.matchScore}% skill match</span></div>
           <div className="text-sm text-slate-600">{c.headline} · {c.experienceYears ?? 0} yrs · {c.email}</div>
           <div className="mt-1 flex flex-wrap gap-1">{c.skills.map((s) => <span key={s} className={`rounded px-2 py-0.5 text-xs ${jobSkills.includes(s) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100'}`}>{s}</span>)}</div>
           {c.portfolioLinks.length > 0 && <div className="mt-1 text-xs">{c.portfolioLinks.map((l) => <a key={l} className="mr-2 text-indigo-700 underline" href={l} target="_blank" rel="noreferrer noopener">{l}</a>)}</div>}
         </div>
         <div className="flex flex-col items-end gap-2">
-          <Button variant="ghost" onClick={() => openResume(a.resumeUrl).catch((e) => show(e.message, 'error'))}>Download resume</Button>
-          <Button variant="ghost" disabled={ai.busy} onClick={runAi}>{ai.busy ? 'Analysing…' : '✨ AI fit analysis'}</Button>
+          <Button variant="ghost" onClick={() => openResume(a.resumeUrl).catch((e) => show(e.message, 'error'))}><Download size={16}/>Download resume</Button>
+          <Button variant="ghost" disabled={ai.busy} onClick={runAi}><Sparkles size={16}/>{ai.busy ? 'Analysing…' : 'AI fit analysis'}</Button>
           <div className="flex flex-wrap justify-end gap-2">
             {NEXT[a.stage].map((n) => <Button key={n} variant={n === 'rejected' ? 'danger' : 'success'} onClick={() => onMove(a.id, n)}>{n === 'rejected' ? 'Reject' : `Move to ${n}`}</Button>)}
           </div>

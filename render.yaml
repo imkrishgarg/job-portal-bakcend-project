@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: job-portal-krish
+    runtime: node
+    plan: free
+    branch: codex/job-portal-deploy
+    rootDir: job-portal
+    buildCommand: npm ci --prefix client --include=dev && npm run build --prefix client && npm ci --prefix server --omit=dev
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.14.1"
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_CLIENT
+        value: "true"
+      - key: STORAGE_DRIVER
+        value: mongodb
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

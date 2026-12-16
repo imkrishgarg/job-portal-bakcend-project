@@ -3,6 +3,8 @@
 const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
+const { Readable } = require('node:stream');
+const mongoose = require('mongoose');
 const env = require('../config/env');
 
 const localDriver = {
@@ -18,6 +20,24 @@ const localDriver = {
   },
   async presign() {
     return null; // local files are served by the access-controlled API route
+  },
+};
+
+// The upload route caps files at 2 MB, so each private file fits in one MongoDB document.
+const mongoDriver = {
+  async put(key, buffer) {
+    await mongoose.connection.db.collection('resumeContents').insertOne({ _id: key, data: buffer });
+  },
+  async read(key) {
+    const file = await mongoose.connection.db.collection('resumeContents').findOne({ _id: key }, { promoteBuffers: true });
+    if (!file) throw new Error('Resume content missing');
+    return file.data;
+  },
+  stream(key) {
+    return Readable.from([this.read(key)]);
+  },
+  async presign() {
+    return null;
   },
 };
 
@@ -49,7 +69,12 @@ const s3Driver = () => {
 
 let driver;
 const get = () => {
-  if (!driver) driver = env.storageDriver === 's3' ? s3Driver() : localDriver;
+  if (!driver) {
+    if (env.storageDriver === 's3') driver = s3Driver();
+    else if (env.storageDriver === 'mongodb') driver = mongoDriver;
+    else if (env.storageDriver === 'local') driver = localDriver;
+    else throw new Error('Unknown storage driver');
+  }
   return driver;
 };
 module.exports = { put: (...a) => get().put(...a), stream: (...a) => get().stream(...a), read: (...a) => get().read(...a), presign: (...a) => get().presign(...a) };

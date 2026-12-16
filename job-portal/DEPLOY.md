@@ -1,4 +1,12 @@
-# Deployment guide: MongoDB Atlas + Render (API) + Vercel (web) + S3 (resumes)
+# Single-service deployment on Render
+
+Create a Render Blueprint from the `codex/job-portal-deploy` branch using the repository's root `render.yaml`. Enter a private Atlas connection string for `MONGODB_URI` with the database name `/jobportal`. Give the database user read/write access to that database and allow the Render service's outbound IP ranges in Atlas.
+
+Render generates the JWT secret. Express serves the built React client and API at the same origin. Résumés use the private `resumeContents` collection. Existing files from local development need separate migration if you want to retain them. Configure SMTP and OpenAI separately to enable email delivery and AI matching.
+
+Verify `/api/health`, `/login`, and a signed résumé download after deployment.
+
+# Separate services with Vercel and S3
 
 Do the steps in this order. Total time: about 45 minutes.
 

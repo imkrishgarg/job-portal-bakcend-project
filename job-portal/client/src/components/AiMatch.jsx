@@ -1,3 +1,5 @@
+import { Meter } from './Insights';
+import { Sparkles, ShieldCheck, FileText, Check, CirclePlus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
@@ -6,18 +8,16 @@ import { Button, Card, ErrorBox, Field, Spinner, inputCls, useLoad } from './ui'
 // Shows the result returned by /api/ai/*. Colour = how strong the fit is.
 export function AiResult({ analysis }) {
   const s = analysis.matchScore;
-  const color = s >= 75 ? 'bg-emerald-500' : s >= 50 ? 'bg-amber-500' : 'bg-red-500';
   const Chips = ({ items, cls }) => items.length ? <div className="flex flex-wrap gap-1">{items.map((x) => <span key={x} className={`rounded px-2 py-0.5 text-xs ${cls}`}>{x}</span>)}</div> : <span className="text-xs text-slate-500">None</span>;
   return (
-    <div className="space-y-3 text-sm">
-      <div>
-        <div className="flex items-end justify-between"><span className="font-semibold">AI match score</span><span className="text-2xl font-bold">{s}%</span></div>
-        <div className="mt-1 h-3 overflow-hidden rounded-full bg-slate-200"><div className={`h-full ${color}`} style={{ width: `${s}%` }} /></div>
+    <div className="result space-y-4 text-sm">
+      <div className="score-summary">
+        <Meter label="AI match score" value={s}/>
+        <p>{analysis.summary}</p>
       </div>
-      <p>{analysis.summary}</p>
-      <div><div className="mb-1 font-medium text-emerald-700">Matched</div><Chips items={analysis.matchedSkills} cls="bg-emerald-100 text-emerald-800" /></div>
-      <div><div className="mb-1 font-medium text-red-700">Missing</div><Chips items={analysis.missingSkills} cls="bg-red-100 text-red-800" /></div>
-      {analysis.suggestions.length > 0 && <div><div className="mb-1 font-medium">Suggestions</div><ul className="list-disc space-y-1 pl-5">{analysis.suggestions.map((t) => <li key={t}>{t}</li>)}</ul></div>}
+      <div><div className="mb-2 flex items-center gap-1 font-bold text-emerald-700"><Check size={16}/>Matched</div><Chips items={analysis.matchedSkills} cls="bg-emerald-100 text-emerald-800" /></div>
+      <div><div className="mb-2 flex items-center gap-1 font-bold text-red-700"><CirclePlus size={15}/>Missing</div><Chips items={analysis.missingSkills} cls="bg-red-100 text-red-800" /></div>
+      {analysis.suggestions.length > 0 && <div><div className="mb-1 font-medium">Suggestions</div><ul className="suggestions">{analysis.suggestions.map((t) => <li key={t}>{t}</li>)}</ul></div>}
       <p className="text-xs text-slate-500">AI-generated guidance based only on resume text. It can be wrong. Treat it as a hint, not a decision.</p>
     </div>
   );
@@ -40,18 +40,18 @@ export function CandidateAiMatch({ jobId }) {
   };
 
   return (
-    <Card>
-      <h2 className="mb-1 text-lg font-semibold">✨ Check my fit with AI</h2>
-      <p className="mb-3 text-sm text-slate-600">See how well a resume matches this job and what to improve.</p>
+    <Card className="match">
+      <h2 className="section-title"><span><Sparkles size={21}/></span> Check my fit with AI</h2>
+      <p className="mb-5 text-sm text-slate-600 leading-6">See how well a resume matches this job and what to improve.</p>
       {loading && <Spinner />}
       {data && resumes.length === 0 && <p className="text-sm">Upload a resume first. <Link className="text-indigo-700 underline" to="/candidate/profile">Go to profile</Link></p>}
       {resumes.length > 0 && (
         <div className="space-y-3">
           <Field label="Resume to analyse">
-            <select className={inputCls} value={chosen} onChange={(e) => setResumeId(e.target.value)}>{resumes.map((r) => <option key={r._id} value={r._id}>{r.name}</option>)}</select>
+            <span className="with-icon"><FileText/><select className={inputCls} value={chosen} onChange={(e) => setResumeId(e.target.value)}>{resumes.map((r) => <option key={r._id} value={r._id}>{r.name}</option>)}</select></span>
           </Field>
-          <p className="text-xs text-slate-500">When you click the button, the text of this resume and the job details are sent to OpenAI to produce the analysis. Nothing is saved.</p>
-          <Button onClick={run} disabled={state.busy}>{state.busy ? 'Analysing… (up to 30 s)' : 'Analyse my resume'}</Button>
+          <Button className="w-full" onClick={run} disabled={state.busy}><Sparkles size={17}/>{state.busy ? 'Analysing… (up to 30 s)' : 'Analyse my resume'}</Button>
+          <p className="privacy"><ShieldCheck size={16}/>When you analyse, the resume text and job details are sent to OpenAI. Nothing is saved.</p>
           <ErrorBox error={state.error} />
           {state.analysis && <AiResult analysis={state.analysis} />}
         </div>

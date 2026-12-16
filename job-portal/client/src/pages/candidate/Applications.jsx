@@ -1,3 +1,5 @@
+import { Stages } from '../../components/Insights';
+import { ClipboardList } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api';
 import { Badge, Card, Empty, ErrorBox, Spinner, useLoad } from '../../components/ui';
@@ -8,7 +10,7 @@ const Tracker = ({ stage }) => {
   if (stage === 'rejected') return <div className="mt-3"><Badge value="rejected" /></div>;
   const idx = STAGES.indexOf(stage);
   return (
-    <ol className="mt-3 flex items-center gap-1 text-xs">
+    <ol className="tracker mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
       {STAGES.map((s, i) => (
         <li key={s} className="flex flex-1 items-center gap-1">
           <span className={`flex-1 rounded px-2 py-1 text-center capitalize ${i <= idx ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'}`}>{s}</span>
@@ -23,8 +25,9 @@ export default function Applications() {
   if (loading) return <Spinner />;
   return (
     <div className="space-y-3">
-      <h1 className="text-xl font-semibold">My applications</h1>
+      <h1 className="text-xl font-semibold"><ClipboardList/>My applications</h1>
       <ErrorBox error={error} />
+      {data && <Stages counts={Object.fromEntries([...STAGES, 'rejected'].map(stage => [stage, data.data.filter(a => a.stage === stage).length]))}/>}
       {data?.data.length === 0 && <Empty>You haven't applied to any jobs yet. <Link className="text-indigo-700 underline" to="/jobs">Find jobs</Link></Empty>}
       {data?.data.map((a) => (
         <Card key={a._id}>

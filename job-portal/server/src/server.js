@@ -1,7 +1,3 @@
-const dns = require("node:dns");
-
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
-
 const mongoose = require('mongoose');
 const env = require('./config/env');
 const { createApp } = require('./app');
@@ -17,6 +13,6 @@ const { createApp } = require('./app');
     process.exit(1);
   }
   await mongoose.connect(env.mongoUri);
-  await mongoose.syncIndexes(); // builds the documented compound/unique indexes
+  await Promise.all(mongoose.modelNames().map(name => mongoose.model(name).init()));
   createApp().listen(env.port, () => console.log(`API listening on :${env.port}`)); // eslint-disable-line no-console
 })();

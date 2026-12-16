@@ -1,3 +1,5 @@
+import { ArrowUpRight, Bookmark, CalendarDays, BriefcaseBusiness, Banknote, MapPin, Building2 } from 'lucide-react';
+import { CompanyMark } from '../components/Brand';
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -21,26 +23,30 @@ export default function JobDetail() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <Card>
-        <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="job-layout">
+      <Card className="job-info">
+        <div className="scenery" aria-hidden="true"/>
+        <div className="job-heading"><CompanyMark name={job.companyId?.name}/><Badge value={job.status} /></div>
+        <div className="job-intro">
           <div>
             <h1 className="text-2xl font-semibold">{job.title}</h1>
-            <div className="text-slate-600">{job.companyId?.name} · {job.location} · <span className="capitalize">{job.workMode}</span></div>
+            <div className="metadata"><span><Building2/>{job.companyId?.name}</span><span><MapPin/>{job.location}</span><span className="capitalize"><BriefcaseBusiness/>{job.workMode}</span></div>
           </div>
-          <Badge value={job.status} />
+
         </div>
-        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-          <div><dt className="text-slate-500">CTC</dt><dd>{job.ctcRange.min}–{job.ctcRange.max} LPA</dd></div>
-          <div><dt className="text-slate-500">Experience</dt><dd>{job.minExp}+ years</dd></div>
-          <div><dt className="text-slate-500">Deadline</dt><dd>{job.deadline ? new Date(job.deadline).toLocaleDateString() : 'Open'}</dd></div>
+        <dl className="facts">
+          <div><dt className="text-slate-500"><Banknote/>CTC</dt><dd>{job.ctcRange.min}–{job.ctcRange.max} LPA</dd></div>
+          <div><dt className="text-slate-500"><BriefcaseBusiness/>Experience</dt><dd>{job.minExp}+ years</dd></div>
+          <div><dt className="text-slate-500"><CalendarDays/>Deadline</dt><dd>{job.deadline ? new Date(job.deadline).toLocaleDateString() : 'Open'}</dd></div>
         </dl>
-        <div className="mt-3 flex flex-wrap gap-1">{job.skills.map((s) => <span key={s} className="rounded bg-slate-100 px-2 py-0.5 text-xs">{s}</span>)}</div>
-        <p className="mt-4 whitespace-pre-wrap text-sm">{job.description}</p>
+        {job.skills.length > 0 && <h2>Required skills</h2>}
+        <div className="skills">{job.skills.map((s) => <span key={s} className="rounded bg-slate-100 px-2 py-0.5 text-xs">{s}</span>)}</div>
+        <h2>Job description</h2>
+        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-600">{job.description}</p>
         {role === 'candidate' && job.status === 'approved' && (
-          <div className="mt-5 flex gap-2">
-            {hasApplied ? <span className="rounded-md bg-emerald-50 px-3 py-1.5 text-sm text-emerald-700">You have applied to this job</span> : <Button onClick={() => setApplying(true)}>Apply now</Button>}
-            <Button variant="ghost" onClick={save}>Save job</Button>
+          <div className="job-actions">
+            {hasApplied ? <span className="rounded-md bg-emerald-50 px-3 py-1.5 text-sm text-emerald-700">You have applied to this job</span> : <Button onClick={() => setApplying(true)}>Apply now <ArrowUpRight size={17}/></Button>}
+            <Button variant="ghost" onClick={save}><Bookmark size={16}/> Save job</Button>
           </div>
         )}
         {role === 'recruiter' && <div className="mt-5"><Link className="text-indigo-700 underline" to={`/recruiter/jobs/${job._id}/applicants`}>View applicants</Link></div>}

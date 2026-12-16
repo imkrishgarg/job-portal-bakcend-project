@@ -1,3 +1,4 @@
+import { Bookmark, Bell } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { api } from '../../api';
@@ -21,19 +22,19 @@ export default function Saved() {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <section className="space-y-3">
-        <h1 className="text-xl font-semibold">Saved jobs</h1>
+        <h1 className="text-xl font-semibold"><Bookmark/>Saved jobs</h1>
         <ErrorBox error={saved.error} />
         {saved.loading && <Spinner />}
         {saved.data?.data.length === 0 && <Empty>No saved jobs.</Empty>}
         {saved.data?.data.map(({ job }) => (
-          <Card key={job._id} className="flex items-center justify-between gap-2">
+          <Card key={job._id} className="flex flex-wrap items-center justify-between gap-2">
             <div><Link className="font-semibold text-indigo-700 hover:underline" to={`/jobs/${job._id}`}>{job.title}</Link><div className="text-sm text-slate-600">{job.companyId?.name} · {job.location}</div></div>
             <Button variant="ghost" onClick={() => unsave(job._id)}>Remove</Button>
           </Card>
         ))}
       </section>
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Job alerts</h2>
+        <h2 className="text-xl font-semibold"><Bell/>Job alerts</h2>
         <p className="text-sm text-slate-600">We e-mail you when a newly approved job matches all the criteria you set.</p>
         <Card>
           <form onSubmit={handleSubmit(addAlert)} className="grid grid-cols-2 gap-3">
@@ -45,7 +46,7 @@ export default function Saved() {
           </form>
         </Card>
         {alerts.data?.data.map((a) => (
-          <Card key={a._id} className="flex items-center justify-between gap-2 text-sm">
+          <Card key={a._id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span>{[a.role && `role: ${a.role}`, a.location && `location: ${a.location}`, a.workMode, a.skills?.length && `skills: ${a.skills.join(', ')}`].filter(Boolean).join(' · ')}</span>
             <Button variant="ghost" onClick={() => delAlert(a._id)}>Delete</Button>
           </Card>

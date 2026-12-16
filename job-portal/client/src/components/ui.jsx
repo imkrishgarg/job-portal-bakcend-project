@@ -1,3 +1,4 @@
+import { LoaderCircle, Inbox } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useToast } from '../store';
 
@@ -8,30 +9,30 @@ export const Button = ({ variant = 'primary', className = '', ...p }) => {
     danger: 'bg-red-600 text-white hover:bg-red-700',
     success: 'bg-emerald-600 text-white hover:bg-emerald-700',
   }[variant];
-  return <button className={`rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${styles} ${className}`} {...p} />;
+  return <button className={`btn disabled:opacity-50 ${styles} ${className}`} {...p} />;
 };
 
-export const Card = ({ className = '', ...p }) => <div className={`rounded-lg border border-slate-200 bg-white p-4 shadow-sm ${className}`} {...p} />;
+export const Card = ({ className = '', ...p }) => <div className={`panel ${className}`} {...p} />;
 
 export const Field = ({ label, error, children }) => (
-  <label className="block text-sm">
+  <label className="block text-sm field">
     <span className="mb-1 block font-medium text-slate-700">{label}</span>
     {children}
     {error && <span className="mt-1 block text-xs text-red-600">{error.message || error}</span>}
   </label>
 );
-export const inputCls = 'w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none';
+export const inputCls = 'control w-full';
 
 const STAGE_COLORS = {
   applied: 'bg-slate-100 text-slate-700', shortlisted: 'bg-blue-100 text-blue-700', interview: 'bg-amber-100 text-amber-800',
   offered: 'bg-emerald-100 text-emerald-700', rejected: 'bg-red-100 text-red-700',
   pending: 'bg-amber-100 text-amber-800', approved: 'bg-emerald-100 text-emerald-700', closed: 'bg-slate-200 text-slate-700',
 };
-export const Badge = ({ value }) => <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${STAGE_COLORS[value] || 'bg-slate-100'}`}>{value}</span>;
+export const Badge = ({ value }) => <span className={`badge capitalize ${STAGE_COLORS[value] || 'bg-slate-100'}`}>{value}</span>;
 
-export const Spinner = () => <div className="p-6 text-center text-sm text-slate-500">Loading…</div>;
+export const Spinner = () => <div className="flex items-center justify-center gap-2 p-8 text-sm text-slate-500" role="status"><LoaderCircle className="motion-safe:animate-spin" size={18}/>Loading…</div>;
 export const ErrorBox = ({ error }) => error ? <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div> : null;
-export const Empty = ({ children }) => <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">{children}</div>;
+export const Empty = ({ children }) => <div className="empty"><Inbox size={29} className="mx-auto mb-3 text-indigo-500"/>{children}</div>;
 
 export const Toast = () => {
   const toast = useToast((s) => s.toast);
@@ -64,8 +65,8 @@ export const useLoad = (fn, deps = []) => {
 };
 
 export const Modal = ({ title, onClose, children }) => (
-  <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-    <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-lg bg-white p-5" onClick={(e) => e.stopPropagation()}>
+  <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="max-h-[90vh] w-full max-w-lg overflow-auto panel" onClick={(e) => e.stopPropagation()}>
       <div className="mb-3 flex items-center justify-between"><h3 className="text-lg font-semibold">{title}</h3><button onClick={onClose} aria-label="Close">✕</button></div>
       {children}
     </div>

@@ -1,3 +1,5 @@
+import { Breakdown } from '../../components/Insights';
+import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../../api';
 import { useAuth, useToast } from '../../store';
@@ -9,8 +11,8 @@ export default function Admin() {
   const [tab, setTab] = useState('jobs');
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Admin</h1>
-      <div className="flex gap-2 border-b">{TABS.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`px-3 py-2 text-sm ${tab === k ? 'border-b-2 border-indigo-600 font-semibold text-indigo-700' : 'text-slate-600'}`}>{l}</button>)}</div>
+      <h1 className="text-xl font-semibold"><ShieldCheck/>Admin</h1>
+      <div className="tabs">{TABS.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`px-3 py-2 text-sm ${tab === k ? 'border-b-2 border-indigo-600 font-semibold text-indigo-700' : 'text-slate-600'}`}>{l}</button>)}</div>
       {tab === 'jobs' && <JobApprovals />}
       {tab === 'users' && <Users />}
       {tab === 'analytics' && <Analytics />}
@@ -67,7 +69,7 @@ function Users() {
       </div>
       <ErrorBox error={error} />
       {loading && <Spinner />}
-      <div className="overflow-x-auto rounded-lg border bg-white">
+      <div className="table-wrap overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-600"><tr><th className="p-2">Name</th><th className="p-2">Email</th><th className="p-2">Role</th><th className="p-2">Status</th><th className="p-2" /></tr></thead>
           <tbody>
@@ -84,16 +86,19 @@ function Users() {
   );
 }
 
-const Stat = ({ label, value }) => <Card><div className="text-2xl font-bold">{value}</div><div className="text-sm text-slate-600">{label}</div></Card>;
+const Stat = ({ label, value }) => <Card className="stat"><div className="text-2xl font-bold">{value}</div><div className="text-sm text-slate-600">{label}</div></Card>;
 function Analytics() {
   const { data, error, loading } = useLoad(() => api('/api/admin/analytics'));
   if (loading) return <Spinner />;
   if (error) return <ErrorBox error={error} />;
-  const list = (obj) => Object.entries(obj).map(([k, v]) => `${k}: ${v}`).join(' · ') || '—';
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3"><Stat label="Users" value={data.users.total} /><Stat label="Jobs" value={data.jobs.total} /><Stat label="Applications" value={data.applications.total} /></div>
-      <Card className="space-y-1 text-sm"><div><b>Users by role</b> — {list(data.users.byRole)}</div><div><b>Jobs by status</b> — {list(data.jobs.byStatus)}</div><div><b>Applications by stage</b> — {list(data.applications.byStage)}</div></Card>
+      <div className="grid gap-3 md:grid-cols-3">
+        <Breakdown title="Users by role" counts={data.users.byRole}/>
+        <Breakdown title="Jobs by status" counts={data.jobs.byStatus}/>
+        <Breakdown title="Applications by stage" counts={data.applications.byStage}/>
+      </div>
       <Card><h3 className="mb-2 font-semibold">Top skills in approved jobs</h3><div className="flex flex-wrap gap-2">{data.topSkills.map((s) => <span key={s.skill} className="rounded bg-indigo-50 px-2 py-1 text-sm text-indigo-800">{s.skill} · {s.jobs}</span>)}</div></Card>
     </div>
   );

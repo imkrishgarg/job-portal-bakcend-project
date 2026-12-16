@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('node:path');
 const helmet = require('helmet');
 const cors = require('cors');
 const mongoSanitize = require('express-mongo-sanitize');
@@ -29,6 +30,14 @@ const createApp = () => {
   app.use('/api/recruiter', require('./routes/recruiter'));
   app.use('/api/admin', require('./routes/admin'));
 
+  if (env.serveClient) {
+    const dist = path.resolve(__dirname, '../../client/dist');
+    app.use('/api', notFoundHandler);
+    app.use(express.static(dist));
+    app.get(['/', '/login', '/register', '/jobs', '/jobs/:id', '/candidate/*', '/recruiter', '/recruiter/*', '/admin'], (_req, res) => {
+      res.sendFile(path.join(dist, 'index.html'));
+    });
+  }
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

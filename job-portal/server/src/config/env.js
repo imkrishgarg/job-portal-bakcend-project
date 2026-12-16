@@ -2,7 +2,8 @@ const path = require('path');
 require('dotenv').config();
 
 const bool = (v, d) => (v === undefined ? d : String(v).toLowerCase() === 'true');
-const origins = (process.env.CLIENT_ORIGINS || 'http://localhost:5173').split(',').map((s) => s.trim()).filter(Boolean);
+const renderUrl = process.env.RENDER_EXTERNAL_URL;
+const origins = (process.env.CLIENT_ORIGINS || renderUrl || 'http://localhost:5173').split(',').map((s) => s.trim()).filter(Boolean);
 
 module.exports = {
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -14,8 +15,9 @@ module.exports = {
   signedUrlTtlSeconds: Number(process.env.SIGNED_URL_TTL_SECONDS) || 120,
   clientOrigins: origins,
   clientUrl: process.env.CLIENT_URL || origins[0],
-  publicApiUrl: process.env.PUBLIC_API_URL || '',
-  storageDriver: process.env.STORAGE_DRIVER || 'local', // local | s3
+  publicApiUrl: process.env.PUBLIC_API_URL || renderUrl || '',
+  serveClient: bool(process.env.SERVE_CLIENT, false),
+  storageDriver: process.env.STORAGE_DRIVER || 'local', // local | s3 | mongodb
   uploadDir: process.env.UPLOAD_DIR || path.join(__dirname, '../../private_uploads'),
   s3: { bucket: process.env.S3_BUCKET, region: process.env.AWS_REGION },
   smtp: {

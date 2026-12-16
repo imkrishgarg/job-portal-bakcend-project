@@ -1,3 +1,5 @@
+import { Meter } from '../../components/Insights';
+import { UserRound, UploadCloud, ChartPie, Files } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -57,30 +59,32 @@ export default function Profile() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <Card>
-        <h1 className="mb-4 text-xl font-semibold">My profile</h1>
-        <form onSubmit={handleSubmit(save)} className="grid gap-3 sm:grid-cols-2">
+        <h1 className="mb-4 text-xl font-semibold"><UserRound/>My profile</h1>
+        <form onSubmit={handleSubmit(save)} className="grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2"><Field label="Headline" error={errors.headline}><input className={inputCls} {...register('headline')} /></Field></div>
           <div className="sm:col-span-2"><Field label="Skills (comma separated)" error={errors.skills}><input className={inputCls} {...register('skills')} /></Field></div>
           <Field label="Experience (years)" error={errors.experienceYears}><input type="number" step="0.5" className={inputCls} {...register('experienceYears')} /></Field>
           <Field label="Expected CTC (LPA)" error={errors.expectedCtc}><input type="number" step="0.5" className={inputCls} {...register('expectedCtc')} /></Field>
+          <h2 className="sm:col-span-2 divider">Education</h2>
           <Field label="Degree" error={errors.degree}><input className={inputCls} {...register('degree')} /></Field>
           <Field label="Institution" error={errors.institution}><input className={inputCls} {...register('institution')} /></Field>
           <Field label="Graduation year" error={errors.year}><input type="number" className={inputCls} {...register('year')} /></Field>
-          <div className="sm:col-span-2"><Field label="Portfolio links (comma separated)" error={errors.portfolioLinks}><input className={inputCls} {...register('portfolioLinks')} /></Field></div>
+          <h2 className="sm:col-span-2 divider">Portfolio</h2><div className="sm:col-span-2"><Field label="Portfolio links (comma separated)" error={errors.portfolioLinks}><input className={inputCls} {...register('portfolioLinks')} /></Field></div>
           <div className="sm:col-span-2"><Button disabled={isSubmitting}>Save profile</Button></div>
         </form>
       </Card>
       <div className="space-y-4">
         <Card>
-          <h2 className="font-semibold">Profile completion</h2>
-          <div className="mt-2 h-3 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-emerald-500" style={{ width: `${completion.score}%` }} /></div>
-          <div className="mt-1 text-sm">{completion.score}%{completion.missing.length > 0 && <span className="text-slate-500"> · missing: {completion.missing.join(', ')}</span>}</div>
+          <h2 className="font-semibold"><ChartPie/>Profile completion</h2>
+          <div className="profile-meter"><Meter label="Complete" value={completion.score}/>
+            {completion.missing.length > 0 && <span>Missing<br/><strong>{completion.missing.join(', ')}</strong></span>}
+          </div>
         </Card>
         <Card>
-          <h2 className="mb-2 font-semibold">Resumes</h2>
+          <h2 className="mb-2 font-semibold"><Files/>Resumes</h2>
           <div {...getRootProps()} className={`cursor-pointer rounded-md border-2 border-dashed p-4 text-center text-sm ${isDragActive ? 'border-indigo-500 bg-indigo-50' : 'border-slate-300'}`}>
             <input {...getInputProps()} />
-            Drop a PDF or DOCX here (max 2 MB), or click to browse
+            <UploadCloud className="mx-auto mb-2 text-indigo-600"/>Drop a PDF or DOCX here (max 2 MB), or click to browse
           </div>
           <div className="mt-2"><ErrorBox error={uploadErr} /></div>
           <ul className="mt-3 space-y-2 text-sm">

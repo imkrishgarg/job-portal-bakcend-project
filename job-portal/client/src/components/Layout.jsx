@@ -1,6 +1,11 @@
+import { useState } from 'react';
+import { Moon, Sun, Search, ClipboardList, Bookmark, UserRound, LayoutDashboard, CirclePlus, ShieldCheck } from 'lucide-react';
+import { Send, LogOut } from 'lucide-react';
 import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../store';
 import { Toast } from './ui';
+
+const icons = { '/jobs': Search, '/candidate/applications': ClipboardList, '/candidate/saved': Bookmark, '/candidate/profile': UserRound, '/recruiter': LayoutDashboard, '/recruiter/jobs/new': CirclePlus, '/admin': ShieldCheck };
 
 const LINKS = {
   candidate: [['/jobs', 'Find jobs'], ['/candidate/applications', 'My applications'], ['/candidate/saved', 'Saved & alerts'], ['/candidate/profile', 'Profile']],
@@ -11,27 +16,39 @@ const LINKS = {
 export const Layout = () => {
   const { auth, logout } = useAuth();
   const nav = useNavigate();
+  const [dark, setDark] = useState(() => localStorage.getItem('jp_theme') === 'dark');
+  const toggleTheme = () => {
+    setDark(!dark);
+    localStorage.setItem('jp_theme', dark ? 'light' : 'dark');
+  };
   return (
-    <div className="min-h-screen">
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
-          <Link to="/" className="text-lg font-bold text-indigo-700">JobPortal</Link>
-          <nav className="flex flex-wrap gap-3 text-sm">
-            {(LINKS[auth?.user.role] || []).map(([to, label]) => (
-              <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'font-semibold text-indigo-700' : 'text-slate-600 hover:text-slate-900')}>{label}</NavLink>
-            ))}
+    <div className={dark ? 'portal night' : 'portal'}>
+      <header className="site-header">
+        <div className="shell bar">
+          <Link to="/" className="brand"><span><Send size={21} /></span>JobPortal</Link>
+          <nav className="navigation">
+            {(LINKS[auth?.user.role] || []).map(([to, label]) => {
+              const Icon = icons[to];
+              return (
+              <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'font-semibold text-indigo-700' : 'text-slate-600 hover:text-slate-900')}><Icon size={16}/>{label}</NavLink>
+              );
+            })}
           </nav>
-          <div className="ml-auto flex items-center gap-3 text-sm">
+          <div className="account">
+            <button className="theme-switch" aria-label="Dark mode" title={dark ? 'Use light mode' : 'Use dark mode'} aria-pressed={dark} onClick={toggleTheme}>
+              {dark ? <Sun size={18}/> : <Moon size={18}/>}
+            </button>
             {auth ? (
               <>
-                <span className="text-slate-600">{auth.user.name} <em className="text-xs">({auth.user.role})</em></span>
-                <button className="text-indigo-700 hover:underline" onClick={() => { logout(); nav('/login'); }}>Log out</button>
+                <span className="avatar">{auth.user.name?.slice(0,1)}</span>
+                <span className="identity">{auth.user.name}<small>{auth.user.role}</small></span>
+                <button className="logout" onClick={() => { logout(); nav('/login'); }}><LogOut size={16}/> Log out</button>
               </>
-            ) : (<><Link to="/login" className="text-indigo-700">Log in</Link><Link to="/register" className="text-indigo-700">Register</Link></>)}
+            ) : (<><Link to="/login" className="text-indigo-700">Log in</Link><Link to="/register" className="btn bg-indigo-600 text-white">Register</Link></>)}
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6"><Outlet /></main>
+      <main className="shell content"><Outlet /></main>
       <Toast />
     </div>
   );
